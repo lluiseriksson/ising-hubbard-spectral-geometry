@@ -51,7 +51,7 @@
 We establish four self-contained, non-asymptotic structural theorems governing concentration, spectral mixing, variational free energy, and measure perturbation stability for finite Ising spin systems $\mu_{J,h}(\sigma) \propto \exp(\frac{1}{2}\sigma^\top J \sigma + \langle h, \sigma \rangle)$ on $\{-1,+1\}^n$ ($n \ge 2$) with arbitrary symmetric (possibly frustrated) coupling matrix $J = J^\top$ and external field $h \in \R^n$.
 Exploiting diagonal shift invariance $\mu_{J+D,h} = \mu_{J,h}$ across diagonal matrices $D$ satisfying $0 \prec A := J + D \prec I_n$ (nonempty whenever the spectral span $\Delta_\lambda(J) := \lambda_{\max}(J) - \lambda_{\min}(J) < 1$), we first combine the Hubbard--Stratonovich Gaussian decomposition $Y = A\sigma + \xi$ ($\xi \sim \mathcal{N}(0, A)$) with the Brascamp--Lieb inequality on exponentially tilted log-concave marginals to prove the exact anisotropic sub-Gaussian cumulant bound $\ln\E[\exp\langle w, \sigma - \E\sigma \rangle] \le \frac{1}{2} w^\top (I_n - A)^{-1} w$ for all $w \in \R^n$. This yields the anisotropic covariance ceiling $\Cov(\sigma) \preceq (I_n - A)^{-1}$, the spectral-span bound $\|\Cov(\sigma)\|_{\mathrm{op}} \le (1 - \Delta_\lambda(J))^{-1}$, and exact external-field KL and Total Variation perturbation bounds.
 Second, via an elementary eight-line variance-chain proof combining product Efron--Stein, Brascamp--Lieb, and conditional variance monotonicity, we prove the universal continuous-time heat-bath Glauber spectral-gap floor $\lambda_1(-L_G) \ge 1 - \lambda_{\max}(A) \ge 1 - \Delta_\lambda(J)$ for arbitrary frustrated couplings and arbitrary external fields.
-Third, centering Hubbard--Stratonovich at the unique shifted mean-field fixed point $m^* = \tanh(Am^* + h)$, we derive a closed-form two-sided free-energy sandwich $-\mathcal{F}_{J,h}(m^*) \le \ln Z(J, h) \le -\mathcal{F}_{J,h}(m^*) - \frac{1}{2}\sum_{i=1}^n d_i(1 - (m_i^*)^2) - \frac{1}{2}\ln\det(I_n - A)$ whose upper gap matches the exact second-order high-temperature expansion $\frac{1}{4}\tr(J^2)$ as $A \to J$ at $h = 0$.
+Third, centering Hubbard--Stratonovich at the unique shifted mean-field fixed point $m^* = \tanh(Am^* + h)$, we derive a closed-form two-sided free-energy sandwich $-\mathcal{F}_{J,h}(m^*) \le \ln Z(J, h) \le -\mathcal{F}_{J,h}(m^*) - \frac{1}{2}\sum_{i=1}^n d_i(1 - (m_i^*)^2) - \frac{1}{2}\ln\det(I_n - A)$ whose zero-field gap cancels all first-order terms in $A$ and expands as $\frac{1}{4}\tr(J^2) + \frac{1}{4}\tr(D^2) + O(n\|A\|_{\mathrm{op}}^3)$, explicitly isolating the positive second-order shift overhead $\frac{1}{4}\tr(D^2) > \frac{1}{4}\lambda_{\min}(J)^2$.
 Fourth, for arbitrary temperatures we prove exact Hilbert projective stability bounds for joint coupling-and-field perturbations $(J_1, h_1) \to (J_2, h_2)$, yielding sharp nonlinear hyperbolic Total Variation $\tanh(\dH/4)$ and Jeffreys-divergence $\dH\tanh(\dH/4)$ bounds together with a high-temperature magnetization Lipschitz law.
 All four theorems are verified against exact $2^n$ partition sums and $2^n \times 2^n$ Glauber generators across $240$ spin-glass benchmarks with zero violations.
 \end{abstract}
@@ -75,7 +75,7 @@ In this work we exploit this single Hubbard--Stratonovich mechanism to deliver f
 \begin{enumerate}
   \item \emph{Anisotropic sub-Gaussian concentration and external-field KL/TV stability:} By applying the Brascamp--Lieb inequality \cite{BrascampLieb1976} to exponentially tilted log-concave densities $p_v(y) \propto e^{\langle v, y \rangle - U(y)}$, we obtain the exact anisotropic CGF bound $\ln\E[e^{\langle w, \sigma - \E\sigma \rangle}] \le \frac{1}{2} w^\top (I_n - A)^{-1} w$ for all $w \in \R^n$ without requiring Herbst's log-Sobolev machinery, simultaneously yielding $\Cov(\sigma) \preceq (I_n - A)^{-1}$ and sharp KL/TV field perturbation bounds.
   \item \emph{Elementary Glauber spectral-gap floor:} Using only product Efron--Stein, Brascamp--Lieb, Cauchy--Schwarz, and conditional variance monotonicity, we prove in eight lines that the continuous-time heat-bath Glauber generator $L_G$ satisfies $\lambda_1(-L_G) \ge 1 - \lambda_{\max}(A) \ge 1 - \Delta_\lambda(J)$ for every frustrated $J$ and every external field $h$.
-  \item \emph{Two-sided free-energy sandwich:} Centering the Gaussian integral at the unique shifted mean-field fixed point $m^* = \tanh(Am^* + h)$, we prove a closed-form two-sided bound trapping $\ln Z(J, h)$ between $-\mathcal{F}_{J,h}(m^*)$ and an explicit log-determinant Hubbard--Stratonovich ceiling whose gap cancels at first order and matches the exact high-temperature expansion $\frac{1}{4}\tr(J^2)$ at $h = 0$.
+  \item \emph{Two-sided free-energy sandwich:} Centering the Gaussian integral at the unique shifted mean-field fixed point $m^* = \tanh(Am^* + h)$, we prove a closed-form two-sided bound trapping $\ln Z(J, h)$ between $-\mathcal{F}_{J,h}(m^*)$ and an explicit log-determinant Hubbard--Stratonovich ceiling whose zero-field ($h = 0$) gap cancels identically at first order in $A$ and expands at second order as $\frac{1}{4}\tr(J^2) + \frac{1}{4}\tr(D^2) + O(n\|A\|_{\mathrm{op}}^3)$.
   \item \emph{Projective stability across arbitrary temperatures:} Without high-temperature restrictions, we bound Hilbert's projective distance $\dH(\mu_1, \mu_2)$ under joint coupling-and-field shifts $(J_1, h_1) \to (J_2, h_2)$, yielding sharp nonlinear Total Variation $\tanh(\dH/4)$ and Jeffreys-divergence $\dH\tanh(\dH/4)$ bounds alongside a high-temperature magnetization Lipschitz law.
 \end{enumerate}
 
@@ -124,7 +124,7 @@ Let $J = J^\top \in \R^{n \times n}$, $h \in \R^n$, and let $D = \diag(d_1, \dot
   \begin{equation}\label{eq:aniso_cgf}
   \ln\E_{\mu_{J,h}}\!\left[\exp\langle w, \sigma - \E\sigma \rangle\right] \le \frac{1}{2}\, w^\top (I_n - A)^{-1} w,
   \end{equation}
-  and consequently, for every $t \ge 0$, $\mathbb{P}_{\mu_{J,h}}(\langle w, \sigma - \E\sigma \rangle \ge t) \le \exp\!\bigl(-t^2 / (2\, w^\top (I_n - A)^{-1} w)\bigr)$.
+  and consequently, for every $w \in \R^n \setminus \{0\}$ and every $t \ge 0$, $\mathbb{P}_{\mu_{J,h}}(\langle w, \sigma - \E\sigma \rangle \ge t) \le \exp\!\bigl(-t^2 / (2\, w^\top (I_n - A)^{-1} w)\bigr)$ (while at $w = 0$ the centered statistic vanishes identically).
   \item[\textup{(b)}] \textbf{Anisotropic and spectral-span covariance ceilings.} The spin covariance matrix $\Sigma(J, h) := \Cov_{\mu_{J,h}}(\sigma)$ satisfies
   \begin{equation}\label{eq:cov_ceiling}
   \Sigma(J, h) \preceq (I_n - A)^{-1}.
@@ -232,18 +232,18 @@ Let $J = J^\top \in \R^{n \times n}$ with $\diag(J) = 0$, $h \in \R^n$, and let 
   \end{equation}
   In particular, at $h = 0$ (where $m^* = 0$), the sandwich gap reduces to
   \begin{equation}\label{eq:fe_zero_h}
-  0 \;\le\; \ln Z(J, 0) - n\ln 2 \;\le\; -\frac{1}{2}\ln\det(I_n - A) - \frac{1}{2}\tr(A) = \frac{1}{2}\sum_{k=1}^n \bigl(-\ln(1 - \lambda_k(A)) - \lambda_k(A)\bigr),
+  0 \;\le\; \ln Z(J, 0) - n\ln 2 \;\le\; -\frac{1}{2}\ln\det(I_n - A) - \frac{1}{2}\tr(A) = \frac{1}{2}\sum_{k=1}^n \bigl(-\ln(1 - \lambda_k(A)) - \lambda_k(A)\bigr).
   \end{equation}
-  whose leading behavior $\frac{1}{4}\tr(A^2) + O(\|A\|_{\mathrm{op}}^3)$ matches the exact high-temperature expansion $\frac{1}{4}\tr(J^2)$ as $A \to J$.
+  All first-order terms in $A$ cancel in \eqref{eq:fe_zero_h}, and since $\diag(J) = 0$ implies $\tr(JD) = 0$, the upper bound expands at high temperature as $\frac{1}{4}\tr(A^2) + O(n\|A\|_{\mathrm{op}}^3) = \frac{1}{4}\tr(J^2) + \frac{1}{4}\tr(D^2) + O(n\|A\|_{\mathrm{op}}^3)$, decomposing into the exact second-order Ising expansion $\frac{1}{4}\tr(J^2)$ plus the strictly positive Hubbard--Stratonovich shift overhead $\frac{1}{4}\tr(D^2) > \frac{1}{4}\lambda_{\min}(J)^2$ (for any $J \neq 0$, where $\diag(J) = 0$ forces $\lambda_{\min}(J) < 0$ and $A = J + D \succ 0$ prevents $A \to J$).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-(a) Direct differentiation of $H_2((1 + m_i)/2)$ gives $\frac{\partial}{\partial m_i}\bigl(-H_2(\frac{1 + m_i}{2})\bigr) = \operatorname{arctanh}(m_i)$ and $\frac{\partial^2}{\partial m_i^2}\bigl(-H_2(\frac{1 + m_i}{2})\bigr) = \frac{1}{1 - m_i^2} \ge 1$. Therefore
+(a) Extending $H_2$ continuously to $[0, 1]$ via $H_2(0) = H_2(1) = 0$, the function $\mathcal{F}_{A,h}$ is continuous on the compact hypercube $[-1, 1]^n$ and therefore attains a global minimum there. On the open cube $(-1, 1)^n$, direct differentiation gives $\frac{\partial}{\partial m_i}\bigl(-H_2(\frac{1 + m_i}{2})\bigr) = \operatorname{arctanh}(m_i)$ and $\frac{\partial^2}{\partial m_i^2}\bigl(-H_2(\frac{1 + m_i}{2})\bigr) = \frac{1}{1 - m_i^2} \ge 1$. Therefore
 \[
 \nabla^2 \mathcal{F}_{A,h}(m) = \diag\!\left(\frac{1}{1 - m_i^2}\right) - A \succeq I_n - A \succeq (1 - \lambda_{\max}(A)) I_n \succ 0 \qquad \forall m \in (-1, 1)^n.
 \]
-As $|m_i| \to 1$, $\operatorname{arctanh}(m_i) \to \pm\infty$ while $(Am + h)_i$ remains bounded, so the gradient points outward near $\partial(-1,1)^n$ and $\mathcal{F}_{A,h}$ attains a unique interior global minimum $m^* \in (-1, 1)^n$ characterized by $\nabla \mathcal{F}_{A,h}(m^*) = \operatorname{arctanh}(m^*) - (Am^* + h) = 0$, i.e., $m^* = \tanh(Am^* + h)$.
+As $|m_i| \to 1$, $\operatorname{arctanh}(m_i) \to \pm\infty$ while $(Am + h)_i$ remains bounded, so no boundary point of $[-1, 1]^n$ can be a minimizer; hence $\mathcal{F}_{A,h}$ attains a unique interior global minimum $m^* \in (-1, 1)^n$ characterized by $\nabla \mathcal{F}_{A,h}(m^*) = \operatorname{arctanh}(m^*) - (Am^* + h) = 0$, i.e., $m^* = \tanh(Am^* + h)$.
 
 (b) For the lower bound, let $\nu_{m^*}(\sigma) := \prod_{i=1}^n \frac{1 + \sigma_i m_i^*}{2}$ be the product distribution on $\{-1, +1\}^n$ with mean $m^*$. By nonnegativity of KL divergence $D_\KL(\nu_{m^*} \| \mu_{J,h}) \ge 0$ and $\diag(J) = 0$ (so $\E_{\nu_{m^*}}[\sigma^\top J \sigma] = (m^*)^\top J m^*$),
 \[
@@ -275,7 +275,7 @@ where we used $(m^*)^\top A m^* - \tr(D) = (m^*)^\top J m^* - \sum_i d_i(1 - (m_
 We finally prove joint coupling-and-field stability bounds valid at \emph{all} temperatures (without assuming $\Delta_\lambda(J) < 1$), together with a high-temperature magnetization Lipschitz law.
 
 \begin{theorem}[Hyperbolic Projective Stability and Magnetization Lipschitz Law]\label{thm:projective_stab}
-Let $(J_1, h_1)$ and $(J_2, h_2)$ be two Ising specifications on $\{-1, +1\}^n$ with $\diag(J_1) = \diag(J_2) = 0$, $\Delta J := J_2 - J_1$, and $\Delta h := h_2 - h_1$, inducing Gibbs measures $\mu_1 := \mu_{J_1, h_1}$ and $\mu_2 := \mu_{J_2, h_2}$.
+Let $(J_1, h_1)$ and $(J_2, h_2)$ be two Ising specifications on $\{-1, +1\}^n$ with symmetric coupling matrices $J_1 = J_1^\top$, $J_2 = J_2^\top$ satisfying $\diag(J_1) = \diag(J_2) = 0$, $\Delta J := J_2 - J_1$, and $\Delta h := h_2 - h_1$, inducing Gibbs measures $\mu_1 := \mu_{J_1, h_1}$ and $\mu_2 := \mu_{J_2, h_2}$.
 \begin{enumerate}
   \item[\textup{(a)}] \textbf{Universal projective, TV, and Jeffreys bounds (all temperatures).} Hilbert's projective distance satisfies
   \begin{equation}\label{eq:dh_bound}
@@ -380,7 +380,7 @@ The four theorems established above show that combining diagonal shift invarianc
 \end{enumerate}
 
 \section*{Reproducibility and Data Availability}
-All analytical verifications, unit tests, and figure generation scripts are openly archived under the MIT license (version \texttt{v1.0.0}) at:\\
+All analytical verifications, unit tests, and figure generation scripts are openly archived under the MIT license (version \texttt{v1.0.1}) at:\\
 \url{https://github.com/lluiseriksson/ising-hubbard-spectral-geometry}.
 
 {\small
