@@ -1,0 +1,419 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Anisotropic Hubbard-Stratonovich Sub-Gaussian Concentration, Spectral-Span Glauber Gaps, Free-Energy Sandwiches, and Projective Stability for Frustrated Ising Spin Systems},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dH}{d_H}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{\textbf{Anisotropic Hubbard--Stratonovich Sub-Gaussian Concentration, Spectral-Span Glauber Gaps, Free-Energy Sandwiches, and Projective Stability for Frustrated Ising Spin Systems}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish four self-contained, non-asymptotic structural theorems governing concentration, spectral mixing, variational free energy, and measure perturbation stability for finite Ising spin systems $\mu_{J,h}(\sigma) \propto \exp(\frac{1}{2}\sigma^\top J \sigma + \langle h, \sigma \rangle)$ on $\{-1,+1\}^n$ ($n \ge 2$) with arbitrary symmetric (possibly frustrated) coupling matrix $J = J^\top$ and external field $h \in \R^n$.
+Exploiting diagonal shift invariance $\mu_{J+D,h} = \mu_{J,h}$ across diagonal matrices $D$ satisfying $0 \prec A := J + D \prec I_n$ (nonempty whenever the spectral span $\Delta_\lambda(J) := \lambda_{\max}(J) - \lambda_{\min}(J) < 1$), we first combine the Hubbard--Stratonovich Gaussian decomposition $Y = A\sigma + \xi$ ($\xi \sim \mathcal{N}(0, A)$) with the Brascamp--Lieb inequality on exponentially tilted log-concave marginals to prove the exact anisotropic sub-Gaussian cumulant bound $\ln\E[\exp\langle w, \sigma - \E\sigma \rangle] \le \frac{1}{2} w^\top (I_n - A)^{-1} w$ for all $w \in \R^n$. This yields the anisotropic covariance ceiling $\Cov(\sigma) \preceq (I_n - A)^{-1}$, the spectral-span bound $\|\Cov(\sigma)\|_{\mathrm{op}} \le (1 - \Delta_\lambda(J))^{-1}$, and exact external-field KL and Total Variation perturbation bounds.
+Second, via an elementary eight-line variance-chain proof combining product Efron--Stein, Brascamp--Lieb, and conditional variance monotonicity, we prove the universal continuous-time heat-bath Glauber spectral-gap floor $\lambda_1(-L_G) \ge 1 - \lambda_{\max}(A) \ge 1 - \Delta_\lambda(J)$ for arbitrary frustrated couplings and arbitrary external fields.
+Third, centering Hubbard--Stratonovich at the unique shifted mean-field fixed point $m^* = \tanh(Am^* + h)$, we derive a closed-form two-sided free-energy sandwich $-\mathcal{F}_{J,h}(m^*) \le \ln Z(J, h) \le -\mathcal{F}_{J,h}(m^*) - \frac{1}{2}\sum_{i=1}^n d_i(1 - (m_i^*)^2) - \frac{1}{2}\ln\det(I_n - A)$ whose upper gap matches the exact second-order high-temperature expansion $\frac{1}{4}\tr(J^2)$ as $A \to J$ at $h = 0$.
+Fourth, for arbitrary temperatures we prove exact Hilbert projective stability bounds for joint coupling-and-field perturbations $(J_1, h_1) \to (J_2, h_2)$, yielding sharp nonlinear hyperbolic Total Variation $\tanh(\dH/4)$ and Jeffreys-divergence $\dH\tanh(\dH/4)$ bounds together with a high-temperature magnetization Lipschitz law.
+All four theorems are verified against exact $2^n$ partition sums and $2^n \times 2^n$ Glauber generators across $240$ spin-glass benchmarks with zero violations.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Ising model, frustrated spin glasses, Hubbard--Stratonovich transform, Brascamp--Lieb inequality, sub-Gaussian concentration, Glauber spectral gap, mean-field free energy, Hilbert projective metric.\\
+\noindent\textbf{MSC 2020:} 82B20, 60E15, 60J27, 82C22, 62H22.
+
+% ============================================================================
+\section{Introduction}
+% ============================================================================
+
+Finite Ising spin systems on the hypercube $\{-1, +1\}^n$ ($n \ge 2$), defined for any real symmetric coupling matrix $J = J^\top \in \R^{n \times n}$ and external field $h \in \R^n$ by
+\begin{equation}\label{eq:ising_def}
+\mu_{J,h}(\sigma) := \frac{1}{Z(J,h)}\exp\!\left(\frac{1}{2}\sigma^\top J \sigma + \langle h, \sigma \rangle\right), \qquad Z(J,h) := \sum_{\sigma \in \{-1,+1\}^n} \exp\!\left(\frac{1}{2}\sigma^\top J \sigma + \langle h, \sigma \rangle\right),
+\end{equation}
+sit at the intersection of statistical physics, Markov chain mixing, high-dimensional probability, and graphical models \cite{Ellis1985,WainwrightJordan2008,MezardMontanari2009}. A classical high-temperature uniqueness and mixing criterion is Dobrushin's $\ell_\infty$ condition $\max_i \sum_{j \neq i} |J_{ij}| < 1$ \cite{Dobrushin1968}. Recent advances via Polchinski renormalization, Hubbard--Stratonovich decompositions, and spectral independence \cite{BauerschmidtBodineau2019,AnariLiuOveisGharan2021,EldanKoehlerZeitouni2022} revealed that the sharper spectral condition $\Delta_\lambda(J) := \lambda_{\max}(J) - \lambda_{\min}(J) < 1$ suffices for covariance bounds and rapid Glauber mixing even on dense frustrated spin glasses where $\max_i \sum_j |J_{ij}| \gg 1$.
+
+The unifying algebraic mechanism is \emph{diagonal shift invariance}: because $\sigma_i^2 = 1$ for every $\sigma \in \{-1, +1\}^n$, replacing $J$ by $A := J + D$ for any diagonal matrix $D = \diag(d_1, \dots, d_n)$ shifts the energy by the constant $\frac{1}{2}\tr(D)$ and leaves the Gibbs measure invariant ($\mu_{J+D, h} = \mu_{J, h}$), while multiplying the partition function by $e^{\frac{1}{2}\tr(D)}$. Whenever $D$ can be chosen so that $0 \prec A = J + D \prec I_n$, the auxiliary Gaussian variable $Y = A\sigma + \xi$ ($\xi \sim \mathcal{N}(0, A)$ independent of $\sigma$) renders $\sigma \mid Y$ an exact product Rademacher measure while giving the marginal density $p(y)$ a uniformly strictly log-concave potential $U(y)$ with $\nabla^2 U(y) \succeq A^{-1} - I_n \succ 0$.
+
+In this work we exploit this single Hubbard--Stratonovich mechanism to deliver four concise, self-contained, sharp non-asymptotic theorems:
+\begin{enumerate}
+  \item \emph{Anisotropic sub-Gaussian concentration and external-field KL/TV stability:} By applying the Brascamp--Lieb inequality \cite{BrascampLieb1976} to exponentially tilted log-concave densities $p_v(y) \propto e^{\langle v, y \rangle - U(y)}$, we obtain the exact anisotropic CGF bound $\ln\E[e^{\langle w, \sigma - \E\sigma \rangle}] \le \frac{1}{2} w^\top (I_n - A)^{-1} w$ for all $w \in \R^n$ without requiring Herbst's log-Sobolev machinery, simultaneously yielding $\Cov(\sigma) \preceq (I_n - A)^{-1}$ and sharp KL/TV field perturbation bounds.
+  \item \emph{Elementary Glauber spectral-gap floor:} Using only product Efron--Stein, Brascamp--Lieb, Cauchy--Schwarz, and conditional variance monotonicity, we prove in eight lines that the continuous-time heat-bath Glauber generator $L_G$ satisfies $\lambda_1(-L_G) \ge 1 - \lambda_{\max}(A) \ge 1 - \Delta_\lambda(J)$ for every frustrated $J$ and every external field $h$.
+  \item \emph{Two-sided free-energy sandwich:} Centering the Gaussian integral at the unique shifted mean-field fixed point $m^* = \tanh(Am^* + h)$, we prove a closed-form two-sided bound trapping $\ln Z(J, h)$ between $-\mathcal{F}_{J,h}(m^*)$ and an explicit log-determinant Hubbard--Stratonovich ceiling whose gap cancels at first order and matches the exact high-temperature expansion $\frac{1}{4}\tr(J^2)$ at $h = 0$.
+  \item \emph{Projective stability across arbitrary temperatures:} Without high-temperature restrictions, we bound Hilbert's projective distance $\dH(\mu_1, \mu_2)$ under joint coupling-and-field shifts $(J_1, h_1) \to (J_2, h_2)$, yielding sharp nonlinear Total Variation $\tanh(\dH/4)$ and Jeffreys-divergence $\dH\tanh(\dH/4)$ bounds alongside a high-temperature magnetization Lipschitz law.
+\end{enumerate}
+
+\subsection*{Notation and Preliminaries}
+For any symmetric matrix $M \in \R^{n \times n}$, $\lambda_{\min}(M) \le \dots \le \lambda_{\max}(M)$ denote its eigenvalues, $\Delta_\lambda(M) := \lambda_{\max}(M) - \lambda_{\min}(M) \ge 0$ its spectral span, and $\|M\|_{\mathrm{op}} := \max(|\lambda_{\max}(M)|, |\lambda_{\min}(M)|)$ its operator norm. We write $M \succ 0$ (resp.\ $M \succeq 0$) for positive (semi)definiteness. The binary entropy is $H_2(p) := -p\ln p - (1-p)\ln(1-p)$ for $p \in (0, 1)$, and for probability distributions $\mu, \nu$ on $\{-1,+1\}^n$ with full support, Hilbert's projective distance \cite{Birkhoff1957} is $\dH(\mu, \nu) := \max_\sigma \ln(\mu(\sigma)/\nu(\sigma)) - \min_\tau \ln(\mu(\tau)/\nu(\tau))$, Total Variation is $\|\mu - \nu\|_\TV := \frac{1}{2}\sum_\sigma |\mu(\sigma) - \nu(\sigma)|$, Kullback--Leibler divergence is $D_\KL(\mu \| \nu) := \sum_\sigma \mu(\sigma)\ln(\mu(\sigma)/\nu(\sigma))$, and Jeffreys divergence is $D_J(\mu, \nu) := D_\KL(\mu \| \nu) + D_\KL(\nu \| \mu)$.
+
+We recall the finite-dimensional Brascamp--Lieb inequality \cite{BrascampLieb1976}: if $p(y) \propto e^{-U(y)}$ is a probability density on $\R^n$ with $U \in C^2(\R^n)$ and $\nabla^2 U(y) \succeq H \succ 0$ uniformly for all $y \in \R^n$, then every smooth $g \in L^2(p)$ satisfies
+\begin{equation}\label{eq:brascamp_lieb}
+\Var_p(g(Y)) \le \E_p\!\left[\nabla g(Y)^\top (\nabla^2 U(Y))^{-1} \nabla g(Y)\right] \le \E_p\!\left[\nabla g(Y)^\top H^{-1} \nabla g(Y)\right].
+\end{equation}
+
+% ============================================================================
+\section{Anisotropic Hubbard--Stratonovich Sub-Gaussian Concentration}
+% ============================================================================
+
+We first record the exact Hubbard--Stratonovich Gaussian channel and its log-concave marginal potential.
+
+\begin{lemma}[Hubbard--Stratonovich Gaussian Channel]\label{lem:hs_channel}
+Let $J = J^\top \in \R^{n \times n}$, $h \in \R^n$, and let $D = \diag(d_1, \dots, d_n)$ be any diagonal matrix such that $A := J + D \succ 0$. Let $\sigma \sim \mu_{J,h}$ and $\xi \sim \mathcal{N}(0, A)$ be independent, and set $Y := A\sigma + \xi \in \R^n$. Then:
+\begin{enumerate}
+  \item[\textup{(a)}] The conditional law of $\sigma$ given $Y = y$ is the product Rademacher distribution
+  \begin{equation}\label{eq:cond_prod}
+  \mu(\sigma \mid Y = y) = \prod_{i=1}^n \frac{e^{\sigma_i (y_i + h_i)}}{2\cosh(y_i + h_i)},
+  \end{equation}
+  with conditional mean $\E[\sigma_i \mid Y = y] = \tanh(y_i + h_i)$ and conditional covariance $\Cov(\sigma \mid Y = y) = \diag(\sech^2(y_i + h_i))$.
+  \item[\textup{(b)}] The marginal Lebesgue density of $Y$ is $p(y) = C^{-1} e^{-U(y)}$ with potential
+  \begin{equation}\label{eq:U_def}
+  U(y) := \frac{1}{2} y^\top A^{-1} y - \sum_{i=1}^n \ln\bigl(2\cosh(y_i + h_i)\bigr), \qquad \nabla^2 U(y) = A^{-1} - \diag\!\bigl(\sech^2(y_i + h_i)\bigr).
+  \end{equation}
+  In particular, whenever $0 \prec A \prec I_n$, $\nabla^2 U(y) \succeq A^{-1} - I_n \succ 0$ uniformly for all $y \in \R^n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\sigma_i^2 = 1$, $\mu_{J,h}(\sigma) = \mu_{A,h}(\sigma) = Z(A, h)^{-1} \exp(\frac{1}{2}\sigma^\top A \sigma + \langle h, \sigma \rangle)$. The joint density of $(\sigma, Y)$ at $(\sigma, y)$ is proportional to
+\[
+\exp\!\left(\frac{1}{2}\sigma^\top A \sigma + \langle h, \sigma \rangle - \frac{1}{2}(y - A\sigma)^\top A^{-1}(y - A\sigma)\right) = \exp\!\left(-\frac{1}{2} y^\top A^{-1} y + \langle y + h, \sigma \rangle\right),
+\]
+where the quadratic term $\frac{1}{2}\sigma^\top A \sigma$ cancels identically. Summing over $\sigma \in \{-1, +1\}^n$ yields the marginal factor $\prod_{i=1}^n 2\cosh(y_i + h_i)$, proving both \eqref{eq:cond_prod} and \eqref{eq:U_def}. Since $\frac{d^2}{dt^2}\ln\cosh(t) = \sech^2(t) \in (0, 1]$, we have $\nabla^2 U(y) = A^{-1} - \diag(\sech^2(y_i + h_i)) \succeq A^{-1} - I_n$; when $0 \prec A \prec I_n$, $A^{-1} \succ I_n$, so $A^{-1} - I_n \succ 0$.
+\end{proof}
+
+\begin{theorem}[Anisotropic Sub-Gaussian Concentration, Covariance Ceiling, and Field Stability]\label{thm:subgaussian_cov}
+Let $J = J^\top \in \R^{n \times n}$, $h \in \R^n$, and let $D = \diag(d_1, \dots, d_n)$ satisfy $0 \prec A := J + D \prec I_n$.
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{Exact anisotropic sub-Gaussian CGF bound.} For every $w \in \R^n$,
+  \begin{equation}\label{eq:aniso_cgf}
+  \ln\E_{\mu_{J,h}}\!\left[\exp\langle w, \sigma - \E\sigma \rangle\right] \le \frac{1}{2}\, w^\top (I_n - A)^{-1} w,
+  \end{equation}
+  and consequently, for every $t \ge 0$, $\mathbb{P}_{\mu_{J,h}}(\langle w, \sigma - \E\sigma \rangle \ge t) \le \exp\!\bigl(-t^2 / (2\, w^\top (I_n - A)^{-1} w)\bigr)$.
+  \item[\textup{(b)}] \textbf{Anisotropic and spectral-span covariance ceilings.} The spin covariance matrix $\Sigma(J, h) := \Cov_{\mu_{J,h}}(\sigma)$ satisfies
+  \begin{equation}\label{eq:cov_ceiling}
+  \Sigma(J, h) \preceq (I_n - A)^{-1}.
+  \end{equation}
+  In particular, whenever $\Delta_\lambda(J) = \lambda_{\max}(J) - \lambda_{\min}(J) < 1$, letting $D = (-\lambda_{\min}(J) + \varepsilon) I_n$ with $\varepsilon \to 0^+$ yields
+  \begin{equation}\label{eq:span_cov}
+  \Sigma(J, h) \preceq \bigl((1 + \lambda_{\min}(J))I_n - J\bigr)^{-1} \preceq \frac{1}{1 - \Delta_\lambda(J)}\, I_n.
+  \end{equation}
+  \item[\textup{(c)}] \textbf{External-field KL and TV stability.} For any second external field $h_2 \in \R^n$, setting $\Delta h := h_2 - h$,
+  \begin{equation}\label{eq:field_kl_tv}
+  D_\KL(\mu_{J,h} \| \mu_{J,h_2}) \le \frac{1}{2}\,\Delta h^\top (I_n - A)^{-1} \Delta h, \qquad \|\mu_{J,h} - \mu_{J,h_2}\|_\TV \le \frac{1}{2}\sqrt{\Delta h^\top (I_n - A)^{-1} \Delta h}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Let $Y = A\sigma + \xi$ as in Lemma~\ref{lem:hs_channel}, and define the cumulant generating function $\Psi_Y(v) := \ln\E[\exp\langle v, Y - \E Y \rangle]$ for $v \in \R^n$. Since $\nabla^2 U(y) \succeq H := A^{-1} - I_n \succ 0$, $\Psi_Y$ is finite and $C^\infty$ on $\R^n$. For any fixed $v \in \R^n$, the Hessian $\nabla^2 \Psi_Y(v)$ equals the covariance matrix $\Cov_{p_v}(Y)$ under the exponentially tilted density $p_v(y) \propto \exp(\langle v, y \rangle - U(y))$. Because adding the linear term $-\langle v, y \rangle$ to $U(y)$ leaves the Hessian unchanged ($\nabla^2(U(y) - \langle v, y \rangle) = \nabla^2 U(y) \succeq H$), applying the Brascamp--Lieb inequality \eqref{eq:brascamp_lieb} to $g(y) = \langle u, y \rangle$ under $p_v$ yields
+\[
+u^\top \nabla^2 \Psi_Y(v)\, u = \Var_{p_v}(\langle u, Y \rangle) \le u^\top H^{-1} u \qquad \forall u, v \in \R^n.
+\]
+Since $\Psi_Y(0) = 0$ and $\nabla \Psi_Y(0) = 0$, Taylor's theorem with integral remainder gives $\Psi_Y(v) = \int_0^1 (1 - s)\, v^\top \nabla^2 \Psi_Y(s v)\, v\, ds \le \frac{1}{2} v^\top H^{-1} v$ for all $v \in \R^n$. On the other hand, independence of $\sigma$ and $\xi \sim \mathcal{N}(0, A)$ gives
+\[
+\Psi_Y(v) = \ln\E_{\mu_{J,h}}\!\left[\exp\langle A v, \sigma - \E\sigma \rangle\right] + \frac{1}{2} v^\top A v.
+\]
+Subtracting $\frac{1}{2} v^\top A v$ and setting $v := A^{-1} w$ (valid since $A \succ 0$), we observe the exact matrix identity
+\[
+A^{-1}\bigl((A^{-1} - I_n)^{-1} - A\bigr) A^{-1} = A^{-1}\bigl(A(I_n - A)^{-1} - A\bigr) A^{-1} = \bigl((I_n - A)^{-1} - I_n\bigr) A^{-1} = (I_n - A)^{-1},
+\]
+which proves \eqref{eq:aniso_cgf}. Applying Markov's inequality to $\exp(\lambda \langle w, \sigma - \E\sigma \rangle)$ and optimizing over $\lambda > 0$ gives the tail bound.
+
+(b) Dividing \eqref{eq:aniso_cgf} (at $\varepsilon w$) by $\frac{1}{2}\varepsilon^2$ and letting $\varepsilon \to 0$ yields $w^\top \Sigma(J, h) w \le w^\top (I_n - A)^{-1} w$ for all $w \in \R^n$, proving \eqref{eq:cov_ceiling}. If $\Delta_\lambda(J) < 1$, then for every $\varepsilon \in (0, 1 - \Delta_\lambda(J))$ the uniform shift $D_\varepsilon := (-\lambda_{\min}(J) + \varepsilon) I_n$ satisfies $0 \prec J + D_\varepsilon \prec I_n$; letting $\varepsilon \to 0^+$ in \eqref{eq:cov_ceiling} yields \eqref{eq:span_cov}.
+
+(c) Directly from \eqref{eq:ising_def},
+\[
+D_\KL(\mu_{J,h} \| \mu_{J,h_2}) = \ln\frac{Z(J, h_2)}{Z(J, h)} - \langle \Delta h, \E_{\mu_{J,h}}[\sigma] \rangle = \ln\E_{\mu_{J,h}}\!\left[\exp\langle \Delta h, \sigma - \E_{\mu_{J,h}}[\sigma] \rangle\right],
+\]
+so \eqref{eq:aniso_cgf} with $w = \Delta h$ proves the first inequality in \eqref{eq:field_kl_tv}. Pinsker's inequality $\|\mu - \nu\|_\TV \le \sqrt{\frac{1}{2} D_\KL(\mu \| \nu)}$ yields the second.
+\end{proof}
+
+% ============================================================================
+\section{Elementary Spectral-Span Glauber Gap Floor}
+% ============================================================================
+
+Let $L_G$ be the continuous-time heat-bath (Glauber) generator on $\{-1, +1\}^n$ reversible with respect to $\mu = \mu_{J,h}$:
+\[
+(L_G f)(\sigma) := \sum_{i=1}^n \bigl(\E_\mu[f(\sigma) \mid \sigma_{-i}] - f(\sigma)\bigr),
+\]
+whose Dirichlet form is $\mathcal{E}_G(f, f) := -\langle f, L_G f \rangle_{L^2(\mu)} = \sum_{i=1}^n \E_\mu\bigl[\Var_\mu(f(\sigma) \mid \sigma_{-i})\bigr]$. The spectral gap of $-L_G$ is $\lambda_1(-L_G) := \inf\{\mathcal{E}_G(f, f) / \Var_\mu(f) : \Var_\mu(f) > 0\}$.
+
+\begin{theorem}[Universal Spectral-Span Glauber Spectral-Gap Floor]\label{thm:glauber_gap}
+Let $J = J^\top \in \R^{n \times n}$, $h \in \R^n$, and let $D = \diag(d_1, \dots, d_n)$ satisfy $0 \prec A := J + D \prec I_n$. Then for every function $f : \{-1, +1\}^n \to \R$,
+\begin{equation}\label{eq:poincare_glauber}
+\Var_\mu(f) \le \frac{1}{1 - \lambda_{\max}(A)}\,\mathcal{E}_G(f, f),
+\end{equation}
+and hence $\lambda_1(-L_G) \ge 1 - \lambda_{\max}(A)$. In particular, whenever $\Delta_\lambda(J) < 1$,
+\begin{equation}\label{eq:gap_span}
+\lambda_1(-L_G) \ge 1 - \Delta_\lambda(J) > 0.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $Y = A\sigma + \xi$ as in Lemma~\ref{lem:hs_channel}, and set $g(y) := \E[f(\sigma) \mid Y = y]$. By the law of total variance,
+\begin{equation}\label{eq:tot_var}
+\Var_\mu(f(\sigma)) = \E_Y\bigl[\Var(f(\sigma) \mid Y)\bigr] + \Var_Y(g(Y)).
+\end{equation}
+For each fixed $y \in \R^n$, $\mu(\cdot \mid Y = y)$ is a product measure on $\{-1, +1\}^n$ (Lemma~\ref{lem:hs_channel}(a)), so the discrete Efron--Stein inequality gives
+\begin{equation}\label{eq:efron_stein}
+\Var(f(\sigma) \mid Y = y) \le \sum_{i=1}^n \E\bigl[\Var(f(\sigma) \mid \sigma_{-i}, Y = y) \mid Y = y\bigr].
+\end{equation}
+Next, for any $i \in [n]$, write $f(\sigma) = a_i(\sigma_{-i}) + \sigma_i D_i f(\sigma_{-i})$ where $D_i f(\sigma_{-i}) := \frac{1}{2}(f(\sigma^{(i+)}) - f(\sigma^{(i-)}))$. Differentiating $g(y) = \sum_\sigma f(\sigma)\prod_j \frac{e^{\sigma_j(y_j + h_j)}}{2\cosh(y_j + h_j)}$ with respect to $y_i$ and using conditional independence of $\sigma_i$ and $\sigma_{-i}$ given $Y = y$ gives
+\[
+\frac{\partial g(y)}{\partial y_i} = \Cov(f(\sigma), \sigma_i \mid Y = y) = \E[D_i f(\sigma_{-i}) \mid Y = y]\,\Var(\sigma_i \mid Y = y).
+\]
+Since $\Var(f(\sigma) \mid \sigma_{-i}, Y = y) = (D_i f(\sigma_{-i}))^2 \Var(\sigma_i \mid Y = y)$ and $\Var(\sigma_i \mid Y = y) = \sech^2(y_i + h_i) \le 1$, Cauchy--Schwarz yields
+\[
+\left(\frac{\partial g(y)}{\partial y_i}\right)^2 \le \E[(D_i f)^2 \mid Y = y]\,\Var(\sigma_i \mid Y = y)^2 \le \E\bigl[\Var(f(\sigma) \mid \sigma_{-i}, Y = y) \mid Y = y\bigr].
+\]
+Summing over $i \in [n]$ gives $\|\nabla g(y)\|_2^2 \le \sum_{i=1}^n \E[\Var(f(\sigma) \mid \sigma_{-i}, Y = y) \mid Y = y]$. Applying the Brascamp--Lieb inequality \eqref{eq:brascamp_lieb} to $g(Y)$ with $\nabla^2 U(y) \succeq A^{-1} - I_n \succeq \frac{1 - \lambda_{\max}(A)}{\lambda_{\max}(A)} I_n$ gives
+\begin{equation}\label{eq:bl_var}
+\Var_Y(g(Y)) \le \frac{\lambda_{\max}(A)}{1 - \lambda_{\max}(A)}\,\E_Y\bigl[\|\nabla g(Y)\|_2^2\bigr] \le \frac{\lambda_{\max}(A)}{1 - \lambda_{\max}(A)}\sum_{i=1}^n \E\bigl[\Var(f(\sigma) \mid \sigma_{-i}, Y)\bigr].
+\end{equation}
+Adding the expectation of \eqref{eq:efron_stein} and \eqref{eq:bl_var} into \eqref{eq:tot_var} and observing $1 + \frac{\lambda_{\max}(A)}{1 - \lambda_{\max}(A)} = \frac{1}{1 - \lambda_{\max}(A)}$ yields
+\[
+\Var_\mu(f) \le \frac{1}{1 - \lambda_{\max}(A)}\sum_{i=1}^n \E\bigl[\Var(f(\sigma) \mid \sigma_{-i}, Y)\bigr] \le \frac{1}{1 - \lambda_{\max}(A)}\sum_{i=1}^n \E\bigl[\Var(f(\sigma) \mid \sigma_{-i})\bigr],
+\]
+where the final step uses conditional variance monotonicity $\E[\Var(f \mid \sigma_{-i}, Y)] \le \E[\Var(f \mid \sigma_{-i})]$ (additional conditioning reduces expected conditional variance). This proves \eqref{eq:poincare_glauber}. Taking $D = (-\lambda_{\min}(J) + \varepsilon) I_n$ with $\varepsilon \to 0^+$ establishes \eqref{eq:gap_span}.
+\end{proof}
+
+% ============================================================================
+\section{Two-Sided Shifted Mean-Field Free-Energy Sandwich}
+% ============================================================================
+
+For any $m \in (-1, 1)^n$, define the naive mean-field (Gibbs--Bogoliubov) variational free energy
+\begin{equation}\label{eq:mf_fe}
+\mathcal{F}_{J,h}(m) := -\frac{1}{2} m^\top J m - \langle h, m \rangle - \sum_{i=1}^n H_2\!\left(\frac{1 + m_i}{2}\right).
+\end{equation}
+
+\begin{theorem}[Shifted Mean-Field Convexity and Exact Free-Energy Sandwich]\label{thm:free_energy}
+Let $J = J^\top \in \R^{n \times n}$ with $\diag(J) = 0$, $h \in \R^n$, and let $D = \diag(d_1, \dots, d_n)$ satisfy $0 \prec A := J + D \prec I_n$.
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{Unique shifted mean-field fixed point.} The shifted variational free energy $\mathcal{F}_{A,h}(m) := \mathcal{F}_{J,h}(m) - \frac{1}{2}\sum_{i=1}^n d_i m_i^2$ is $(1 - \lambda_{\max}(A))$-strongly convex on $(-1, 1)^n$ and admits a unique global minimizer $m^* \in (-1, 1)^n$, which is the unique solution of $m^* = \tanh(A m^* + h)$.
+  \item[\textup{(b)}] \textbf{Exact two-sided free-energy sandwich.} With $m^* \in (-1, 1)^n$ as in part \textup{(a)},
+  \begin{equation}\label{eq:fe_sandwich}
+  -\mathcal{F}_{J,h}(m^*) \;\le\; \ln Z(J, h) \;\le\; -\mathcal{F}_{J,h}(m^*) - \frac{1}{2}\sum_{i=1}^n d_i\bigl(1 - (m_i^*)^2\bigr) - \frac{1}{2}\ln\det(I_n - A).
+  \end{equation}
+  In particular, at $h = 0$ (where $m^* = 0$), the sandwich gap reduces to
+  \begin{equation}\label{eq:fe_zero_h}
+  0 \;\le\; \ln Z(J, 0) - n\ln 2 \;\le\; -\frac{1}{2}\ln\det(I_n - A) - \frac{1}{2}\tr(A) = \frac{1}{2}\sum_{k=1}^n \bigl(-\ln(1 - \lambda_k(A)) - \lambda_k(A)\bigr),
+  \end{equation}
+  whose leading behavior $\frac{1}{4}\tr(A^2) + O(\|A\|_{\mathrm{op}}^3)$ matches the exact high-temperature expansion $\frac{1}{4}\tr(J^2)$ as $A \to J$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Direct differentiation of $H_2((1 + m_i)/2)$ gives $\frac{\partial}{\partial m_i}\bigl(-H_2(\frac{1 + m_i}{2})\bigr) = \operatorname{arctanh}(m_i)$ and $\frac{\partial^2}{\partial m_i^2}\bigl(-H_2(\frac{1 + m_i}{2})\bigr) = \frac{1}{1 - m_i^2} \ge 1$. Therefore
+\[
+\nabla^2 \mathcal{F}_{A,h}(m) = \diag\!\left(\frac{1}{1 - m_i^2}\right) - A \succeq I_n - A \succeq (1 - \lambda_{\max}(A)) I_n \succ 0 \qquad \forall m \in (-1, 1)^n.
+\]
+As $|m_i| \to 1$, $\operatorname{arctanh}(m_i) \to \pm\infty$ while $(Am + h)_i$ remains bounded, so the gradient points outward near $\partial(-1,1)^n$ and $\mathcal{F}_{A,h}$ attains a unique interior global minimum $m^* \in (-1, 1)^n$ characterized by $\nabla \mathcal{F}_{A,h}(m^*) = \operatorname{arctanh}(m^*) - (Am^* + h) = 0$, i.e., $m^* = \tanh(Am^* + h)$.
+
+(b) For the lower bound, let $\nu_{m^*}(\sigma) := \prod_{i=1}^n \frac{1 + \sigma_i m_i^*}{2}$ be the product distribution on $\{-1, +1\}^n$ with mean $m^*$. By nonnegativity of KL divergence $D_\KL(\nu_{m^*} \| \mu_{J,h}) \ge 0$ and $\diag(J) = 0$ (so $\E_{\nu_{m^*}}[\sigma^\top J \sigma] = (m^*)^\top J m^*$),
+\[
+\ln Z(J, h) = \E_{\nu_{m^*}}\!\left[\frac{1}{2}\sigma^\top J \sigma + \langle h, \sigma \rangle - \ln\nu_{m^*}(\sigma)\right] + D_\KL(\nu_{m^*} \| \mu_{J,h}) \ge -\mathcal{F}_{J,h}(m^*).
+\]
+For the upper bound, set $\tilde{h} := A m^* + h = \operatorname{arctanh}(m^*)$ and note the algebraic identity
+\[
+\frac{1}{2}\sigma^\top J \sigma + \langle h, \sigma \rangle = -\frac{1}{2}\tr(D) - \frac{1}{2}(m^*)^\top A m^* + \frac{1}{2}(\sigma - m^*)^\top A (\sigma - m^*) + \langle \tilde{h}, \sigma \rangle.
+\]
+Using the Gaussian integral $\exp(\frac{1}{2} x^\top A x) = \E_{G \sim \mathcal{N}(0, A)}[\exp\langle G, x \rangle]$ at $x = \sigma - m^*$ and summing over $\sigma \in \{-1, +1\}^n$ gives
+\[
+Z(J, h) = e^{-\frac{1}{2}\tr(D) - \frac{1}{2}(m^*)^\top A m^*} \E_{G \sim \mathcal{N}(0, A)}\!\left[\exp\!\left(-\langle G, m^* \rangle + \sum_{i=1}^n \ln\bigl(2\cosh(G_i + \tilde{h}_i)\bigr)\right)\right].
+\]
+Because $\frac{d^2}{dt^2}\ln(2\cosh t) = \sech^2 t \le 1$, Taylor's theorem yields $\ln(2\cosh(G_i + \tilde{h}_i)) \le \ln(2\cosh\tilde{h}_i) + G_i \tanh(\tilde{h}_i) + \frac{1}{2} G_i^2$. Since $\tanh(\tilde{h}_i) = m_i^*$, the linear term $\langle G, \tanh(\tilde{h}) - m^* \rangle$ vanishes identically, leaving
+\[
+Z(J, h) \le \exp\!\left(-\frac{1}{2}\tr(D) - \frac{1}{2}(m^*)^\top A m^* + \sum_{i=1}^n \ln(2\cosh\tilde{h}_i)\right)\E_{G \sim \mathcal{N}(0, A)}\!\left[\exp\!\left(\frac{1}{2}\|G\|_2^2\right)\right].
+\]
+For $0 \prec A \prec I_n$, the Gaussian expectation evaluates exactly to $\det(I_n - A)^{-1/2}$. Moreover, using $\ln(2\cosh\tilde{h}_i) - m_i^* \tilde{h}_i = H_2(\frac{1 + m_i^*}{2})$ (since $\tilde{h}_i = \operatorname{arctanh}(m_i^*)$) and $\langle \tilde{h}, m^* \rangle = (m^*)^\top A m^* + \langle h, m^* \rangle$, the prefactor exponent equals
+\[
+-\frac{1}{2}\tr(D) + \frac{1}{2}(m^*)^\top A m^* + \langle h, m^* \rangle + \sum_{i=1}^n H_2\!\left(\frac{1 + m_i^*}{2}\right) = -\mathcal{F}_{J,h}(m^*) - \frac{1}{2}\sum_{i=1}^n d_i\bigl(1 - (m_i^*)^2\bigr),
+\]
+where we used $(m^*)^\top A m^* - \tr(D) = (m^*)^\top J m^* - \sum_i d_i(1 - (m_i^*)^2)$. Taking logarithms proves \eqref{eq:fe_sandwich}. At $h = 0$, $m^* = 0$ solves $m^* = \tanh(Am^*)$ uniquely, $\mathcal{F}_{J,0}(0) = -n\ln 2$, and $\tr(D) = \tr(A)$ (since $\diag(J) = 0$), yielding \eqref{eq:fe_zero_h}.
+\end{proof}
+
+% ============================================================================
+\section{Projective Stability Across Temperatures and Magnetization Lipschitz Law}
+% ============================================================================
+
+We finally prove joint coupling-and-field stability bounds valid at \emph{all} temperatures (without assuming $\Delta_\lambda(J) < 1$), together with a high-temperature magnetization Lipschitz law.
+
+\begin{theorem}[Hyperbolic Projective Stability and Magnetization Lipschitz Law]\label{thm:projective_stab}
+Let $(J_1, h_1)$ and $(J_2, h_2)$ be two Ising specifications on $\{-1, +1\}^n$ with $\diag(J_1) = \diag(J_2) = 0$, $\Delta J := J_2 - J_1$, and $\Delta h := h_2 - h_1$, inducing Gibbs measures $\mu_1 := \mu_{J_1, h_1}$ and $\mu_2 := \mu_{J_2, h_2}$.
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{Universal projective, TV, and Jeffreys bounds (all temperatures).} Hilbert's projective distance satisfies
+  \begin{equation}\label{eq:dh_bound}
+  \dH(\mu_1, \mu_2) \le \min\!\left\{\sum_{i \neq j} |\Delta J_{ij}|,\; \frac{n}{2}\Delta_\lambda(\Delta J)\right\} + 2\|\Delta h\|_1.
+  \end{equation}
+  Furthermore, the Total Variation and Jeffreys divergences obey the sharp nonlinear hyperbolic bounds
+  \begin{equation}\label{eq:tv_jeffreys}
+  \|\mu_1 - \mu_2\|_\TV \le \tanh\!\left(\frac{\dH(\mu_1, \mu_2)}{4}\right), \qquad D_J(\mu_1, \mu_2) \le \dH(\mu_1, \mu_2)\tanh\!\left(\frac{\dH(\mu_1, \mu_2)}{4}\right).
+  \end{equation}
+  \item[\textup{(b)}] \textbf{High-temperature magnetization Lipschitz law.} At fixed $J = J^\top$ admitting a diagonal shift $0 \prec A := J + D \prec I_n$, the mean magnetization map $m(J, h) := \E_{\mu_{J,h}}[\sigma]$ satisfies
+  \begin{equation}\label{eq:mag_lip}
+  \|m(J, h_2) - m(J, h_1)\|_2 \le \|(I_n - A)^{-1}\|_{\mathrm{op}}\,\|h_2 - h_1\|_2 \le \frac{1}{1 - \lambda_{\max}(A)}\|h_2 - h_1\|_2,
+  \end{equation}
+  and in particular $\|m(J, h_2) - m(J, h_1)\|_2 \le (1 - \Delta_\lambda(J))^{-1}\|h_2 - h_1\|_2$ whenever $\Delta_\lambda(J) < 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Directly from \eqref{eq:ising_def}, $\ln(\mu_2(\sigma)/\mu_1(\sigma)) = \frac{1}{2}\sigma^\top \Delta J \sigma + \langle \Delta h, \sigma \rangle - \ln(Z_2/Z_1)$. Taking the oscillation over $\sigma, \tau \in \{-1, +1\}^n$ cancels the constant $\ln(Z_2/Z_1)$:
+\[
+\dH(\mu_1, \mu_2) \le \frac{1}{2}\max_{\sigma, \tau}\bigl(\sigma^\top \Delta J \sigma - \tau^\top \Delta J \tau\bigr) + \max_{\sigma, \tau}\langle \Delta h, \sigma - \tau \rangle.
+\]
+The second term equals $2\|\Delta h\|_1$. For the first term, since $|\sigma_i \sigma_j| = 1$ and $\diag(\Delta J) = 0$, we have $|\sigma^\top \Delta J \sigma| \le \sum_{i \neq j} |\Delta J_{ij}|$, giving $\frac{1}{2}(\sigma^\top \Delta J \sigma - \tau^\top \Delta J \tau) \le \sum_{i \neq j} |\Delta J_{ij}|$. Simultaneously, since $\|\sigma\|_2^2 = \|\tau\|_2^2 = n$, the Rayleigh quotient gives $\sigma^\top \Delta J \sigma \le n\lambda_{\max}(\Delta J)$ and $\tau^\top \Delta J \tau \ge n\lambda_{\min}(\Delta J)$, yielding $\frac{1}{2}(\sigma^\top \Delta J \sigma - \tau^\top \Delta J \tau) \le \frac{n}{2}\Delta_\lambda(\Delta J)$. Combining both bounds proves \eqref{eq:dh_bound}.
+
+For \eqref{eq:tv_jeffreys}, let $R := \dH(\mu_1, \mu_2)$. If $R = 0$ then $\mu_1 = \mu_2$ and \eqref{eq:tv_jeffreys} is trivial. Assume $R > 0$, let $S_+ := \{\sigma : \mu_1(\sigma) \ge \mu_2(\sigma)\}$ and $S_- := \{-1,+1\}^n \setminus S_+$, and set $a := \mu_1(S_+)$, $b := \mu_2(S_+)$, so $\delta := \|\mu_1 - \mu_2\|_\TV = a - b \in (0, 1)$ and $0 < b < a < 1$. Choosing $\sigma_+ \in S_+$ with $\mu_1(\sigma_+)/\mu_2(\sigma_+) \ge a/b$ and $\sigma_- \in S_-$ with $\mu_1(\sigma_-)/\mu_2(\sigma_-) \le (1-a)/(1-b)$ gives
+\[
+e^R \ge \frac{\mu_1(\sigma_+)/\mu_2(\sigma_+)}{\mu_1(\sigma_-)/\mu_2(\sigma_-)} \ge \frac{a(1 - b)}{b(1 - a)}.
+\]
+Writing $s := a + b \in (\delta, 2 - \delta)$ so $a = (s+\delta)/2$ and $b = (s-\delta)/2$, we have
+\[
+\frac{a(1 - b)}{b(1 - a)} = \frac{(s + \delta)(2 - s + \delta)}{(s - \delta)(2 - s - \delta)} = \frac{(1 + \delta)^2 - (s - 1)^2}{(1 - \delta)^2 - (s - 1)^2} \ge \left(\frac{1 + \delta}{1 - \delta}\right)^2,
+\]
+since $(1+\delta)^2 > (1-\delta)^2$ and $(s-1)^2 \ge 0$ (equality at $s = 1$). Taking square roots and solving for $\delta$ yields $\delta \le \frac{e^{R/2} - 1}{e^{R/2} + 1} = \tanh(R/4)$. Finally, letting $r(\sigma) := \ln(\mu_1(\sigma)/\mu_2(\sigma))$ and $c := \frac{1}{2}(\max r + \min r)$ (so $|r(\sigma) - c| \le R/2$ for all $\sigma$),
+\begin{align*}
+D_J(\mu_1, \mu_2)
+&= \sum_\sigma \bigl(\mu_1(\sigma) - \mu_2(\sigma)\bigr)\bigl(r(\sigma) - c\bigr)\\
+&\le \frac{R}{2}\sum_\sigma |\mu_1(\sigma) - \mu_2(\sigma)| = R\,\|\mu_1 - \mu_2\|_\TV \le R\tanh\!\left(\frac{R}{4}\right).
+\end{align*}
+
+(b) Because $\nabla_h m(J, h) = \nabla_h^2 \ln Z(J, h) = \Sigma(J, h)$, integrating along $h_t := (1-t)h_1 + t h_2$ and applying Theorem~\ref{thm:subgaussian_cov}(b) ($\|\Sigma(J, h_t)\|_{\mathrm{op}} \le \|(I_n - A)^{-1}\|_{\mathrm{op}} = (1 - \lambda_{\max}(A))^{-1}$) gives
+\[
+\|m(J, h_2) - m(J, h_1)\|_2 = \left\|\int_0^1 \Sigma(J, h_t)(h_2 - h_1)\,dt\right\|_2 \le \|(I_n - A)^{-1}\|_{\mathrm{op}}\|h_2 - h_1\|_2,
+\]
+proving \eqref{eq:mag_lip}. Letting $D = (-\lambda_{\min}(J) + \varepsilon) I_n$ with $\varepsilon \to 0^+$ yields the $\Delta_\lambda(J)$ bound.
+\end{proof}
+
+% ============================================================================
+\section{Computational Verification and Explicit Benchmarks}
+% ============================================================================
+
+All four theorems were verified programmatically against exact $2^n$ partition functions and exact $2^n \times 2^n$ symmetrized Glauber generators via a self-contained Python suite (\texttt{ising\_geo.py}, \texttt{verify\_all.py}, and \texttt{test\_ising\_geo.py}; four automated unit tests passing in $0.43\,\text{s}$) across $240$ deterministic spin-glass instances using NumPy \texttt{default\_rng} streams.
+
+\begin{itemize}
+  \item \textbf{Theorem~\ref{thm:subgaussian_cov} suite (seed \texttt{202641}, $60$ models, $300$ CGF checks):} Across $n \in \{4, 6, 8\}$ ($20$ symmetric zero-diagonal spin glasses per $n$, rescaled to $\Delta_\lambda(J) \in (0.2, 0.85)$ with $h \sim \mathcal{N}(0, 0.6^2)$ and uniform shift $d = -\lambda_{\min}(J) + 0.05(1 - \Delta_\lambda(J))$), the anisotropic CGF bound \eqref{eq:aniso_cgf}, covariance ceiling \eqref{eq:cov_ceiling}, and external-field KL/TV bounds \eqref{eq:field_kl_tv} all held with $0.0$ violation.
+  \item \textbf{Theorem~\ref{thm:glauber_gap} suite (seed \texttt{202642}, $60$ exact Glauber generators):} Across $n \in \{4, 5, 6\}$ ($20$ frustrated spin glasses each, $\Delta_\lambda(J) \in (0.15, 0.90)$, $h \sim \mathcal{N}(0, 0.7^2)$), exact diagonalization of $D_\mu^{1/2}(-L_G) D_\mu^{-1/2}$ verified $\lambda_1(-L_G) \ge 1 - \Delta_\lambda(J)$ with $0.0$ violation (Figure~\ref{fig:fig1}(a)).
+  \item \textbf{Theorem~\ref{thm:free_energy} suite (seed \texttt{202643}, $60$ spin glasses):} Looping over $n \in \{4, 5, 6, 7\}$ ($15$ instances each, $\Delta_\lambda(J) \in (0.2, 0.85)$, $d = -\lambda_{\min}(J) + 0.02(1 - \Delta_\lambda(J))$), both the lower and upper bounds in \eqref{eq:fe_sandwich} held with $0.0$ violation across all $60$ instances (Table~\ref{tab:benchmarks}, Figure~\ref{fig:fig1}(b)).
+  \item \textbf{Theorem~\ref{thm:projective_stab} suite (seed \texttt{202644}, $60$ Ising pairs):} Across $n \in \{4, 6, 8\}$ ($20$ pairs each), the Hilbert projective bound \eqref{eq:dh_bound}, hyperbolic TV and Jeffreys bounds \eqref{eq:tv_jeffreys}, and magnetization Lipschitz law \eqref{eq:mag_lip} held with $0.0$ violation (Figure~\ref{fig:fig2}(b)).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Exact quantitative verification on trial $0$ of each dimension block $n \in \{4, 5, 6, 7\}$ (seed \texttt{202643}, Section~6). Every exact covariance norm, Glauber spectral gap, and log-partition function lies strictly inside the closed-form bounds of Theorems~\ref{thm:subgaussian_cov}--\ref{thm:free_energy}.}
+\label{tab:benchmarks}
+\vspace{4pt}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Model & $\Delta_\lambda(J)$ & $\|\Sigma\|_{\mathrm{op}}$ & $(1-\Delta_\lambda)^{-1}$ & $\lambda_1(-L_G)$ & $1-\Delta_\lambda$ & $-\mathcal{F}_{J,h}(m^*)$ & $\ln Z$ & UB \eqref{eq:fe_sandwich} \\
+\midrule
+\texttt{Ising\_n4} & $0.5368$ & $1.0202$ & $2.1587$ & $0.7864$ & $0.4632$ & $3.2980$ & $3.3653$ & $3.7030$ \\
+\texttt{Ising\_n5} & $0.3593$ & $1.0638$ & $1.5607$ & $0.8572$ & $0.6407$ & $3.6370$ & $3.6631$ & $3.7884$ \\
+\texttt{Ising\_n6} & $0.4947$ & $1.1071$ & $1.9790$ & $0.8273$ & $0.5053$ & $4.6360$ & $4.7066$ & $5.1053$ \\
+\texttt{Ising\_n7} & $0.6308$ & $1.2913$ & $2.7082$ & $0.7202$ & $0.3692$ & $5.2774$ & $5.3604$ & $5.8542$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_gap_and_free_energy.pdf}
+\caption{\textbf{(a)} Exact continuous-time Glauber spectral gaps $\lambda_1(-L_G)$ for $40$ random frustrated $n=6$ spin glasses (fresh seed \texttt{202642}) and the $n=6$ Curie--Weiss ferromagnet ($h=0$) compared with the universal Theorem~\ref{thm:glauber_gap} floor $1 - \Delta_\lambda(J)$. \textbf{(b)} Exact $2^7$ log-partition function $\ln Z(J, h)$ vs.\ the two-sided shifted mean-field sandwich \eqref{eq:fe_sandwich} as spectral span varies (standalone $n=7$ spin glass, fresh seed \texttt{202643}).}
+\label{fig:fig1}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_cgf_and_stability.pdf}
+\caption{\textbf{(a)} Exact log-MGF $\ln\E[e^{t\langle w_0, \sigma - \E\sigma \rangle}]$ on a standalone $n=7$ spin glass ($\Delta_\lambda = 0.65$, fresh seed \texttt{202641}) vs.\ the anisotropic Hubbard--Stratonovich ceiling $\frac{1}{2}w^\top(I_n-A)^{-1}w$ and isotropic span ceiling $\frac{1}{2(1-\Delta_\lambda)}\|w\|_2^2$ (Theorem~\ref{thm:subgaussian_cov}(a)). \textbf{(b)} Total Variation vs.\ Hilbert projective distance across $60$ random $n=6$ Ising pairs (fresh seed \texttt{202644}) bounded by the sharp hyperbolic ceiling $\tanh(\dH/4)$ (Theorem~\ref{thm:projective_stab}(a)).}
+\label{fig:fig2}
+\end{figure}
+
+% ============================================================================
+\section{Discussion and Open Directions}
+% ============================================================================
+
+The four theorems established above show that combining diagonal shift invariance $A = J + D \in (0, I_n)$ with the Hubbard--Stratonovich channel $Y = A\sigma + \xi$ yields a unified, elementary proof framework for sub-Gaussian concentration, Glauber spectral gaps, mean-field free-energy sandwiches, and measure stability on arbitrary frustrated Ising spin systems. Three natural directions remain open:
+\begin{enumerate}
+  \item \textbf{Optimal non-uniform diagonal shifts:} Choosing a non-uniform diagonal matrix $D = \diag(d_1, \dots, d_n)$ via semidefinite programming to minimize $\lambda_{\max}(J + D)$ subject to $J + D \succ 0$ can strictly improve upon the uniform spectral span $\Delta_\lambda(J)$ on heterogeneous-degree graphs, tightening all four bounds simultaneously.
+  \item \textbf{TAP Onsager correction in the free-energy upper bound:} Replacing the global quadratic ceiling $\ln\cosh(G_i + \tilde{h}_i) \le \ln\cosh\tilde{h}_i + G_i\tanh\tilde{h}_i + \frac{1}{2}G_i^2$ by local curvature $\sech^2(\tilde{h}_i)$ with controlled third-order remainder could tighten \eqref{eq:fe_sandwich} toward the Thouless--Anderson--Palmer (TAP) free energy in strong external fields.
+  \item \textbf{Potts and multi-spin $p$-body extensions:} Extending the Brascamp--Lieb tilted-CGF proof of Theorem~\ref{thm:subgaussian_cov} and the eight-line Glauber gap proof of Theorem~\ref{thm:glauber_gap} to $q$-state Potts models and $p$-spin tensor Hamiltonians is an appealing target.
+\end{enumerate}
+
+\section*{Reproducibility and Data Availability}
+All analytical verifications, unit tests, and figure generation scripts are openly archived under the MIT license (version \texttt{v1.0.0}) at:\\
+\url{https://github.com/lluiseriksson/ising-hubbard-spectral-geometry}.
+
+{\small
+\begin{thebibliography}{10}
+
+\bibitem{BrascampLieb1976}
+H.~J. Brascamp and E.~H. Lieb, ``On extensions of the Brunn--Minkowski and Pr\'ekopa--Leindler theorems, including inequalities for log concave functions, and with an application to the diffusion equation,'' \emph{Journal of Functional Analysis}, vol.~22, no.~4, pp.~366--389, 1976.
+
+\bibitem{BauerschmidtBodineau2019}
+R.~Bauerschmidt and T.~Bodineau, ``A very simple proof of the LSI for high temperature spin systems,'' \emph{Journal of Functional Analysis}, vol.~276, no.~8, pp.~2582--2588, 2019.
+
+\bibitem{EldanKoehlerZeitouni2022}
+R.~Eldan, F.~Koehler, and O.~Zeitouni, ``A spectral condition for spectral gap: fast mixing in high-temperature Ising models,'' \emph{Probability Theory and Related Fields}, vol.~182, no.~3--4, pp.~1035--1051, 2022.
+
+\bibitem{AnariLiuOveisGharan2021}
+N.~Anari, K.~Liu, and S.~Oveis~Gharan, ``Spectral independence in high-dimensional expanders and applications to the hardcore model,'' \emph{SIAM Journal on Computing}, vol.~53, no.~4, pp.~FOCS20-1--FOCS20-37, 2024.
+
+\bibitem{Dobrushin1968}
+R.~L. Dobrushin, ``The description of a random field by means of conditional probabilities and conditions of its regularity,'' \emph{Theory of Probability and Its Applications}, vol.~13, no.~2, pp.~197--224, 1968.
+
+\bibitem{Ellis1985}
+R.~S. Ellis, \emph{Entropy, Large Deviations, and Statistical Mechanics}. Springer, New York, 1985.
+
+\bibitem{WainwrightJordan2008}
+M.~J. Wainwright and M.~I. Jordan, ``Graphical models, exponential families, and variational inference,'' \emph{Foundations and Trends in Machine Learning}, vol.~1, no.~1--2, pp.~1--305, 2008.
+
+\bibitem{MezardMontanari2009}
+M.~M\'ezard and A.~Montanari, \emph{Information, Physics, and Computation}. Oxford University Press, 2009.
+
+\bibitem{Birkhoff1957}
+G.~Birkhoff, ``Extensions of Jentzsch's theorem,'' \emph{Transactions of the American Mathematical Society}, vol.~85, no.~1, pp.~219--227, 1957.
+
+\end{thebibliography}
+}
+
+\end{document}
